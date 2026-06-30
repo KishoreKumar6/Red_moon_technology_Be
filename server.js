@@ -4,4 +4,11 @@ dotenv.config(); connectDB(); const app=express();
 app.use(cors({origin:process.env.CLIENT_URL?.split(',')||'*',credentials:true})); app.use(express.json({limit:'10mb'})); app.use(morgan('dev'));
 app.get('/',(req,res)=>res.send('Red Moon Technology API is running'));
 app.use('/api/auth',authRoutes); app.use('/api/enquiries',enquiryRoutes); app.use('/api/services',serviceRoutes); app.use('/api/portfolio',portfolioRoutes); app.use('/api/testimonials',testimonialRoutes);
-app.use(notFound); app.use(errorHandler); const PORT=process.env.PORT||5000; app.listen(PORT,()=>console.log(`Server running on ${PORT}`));
+app.use(notFound); app.use(errorHandler);
+
+export default app;
+
+if (process.env.VERCEL !== '1') {
+  const PORT = process.env.PORT || 5000;
+  app.listen(PORT,()=>console.log(`Server running on ${PORT}`));
+}
