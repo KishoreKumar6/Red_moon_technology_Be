@@ -1,0 +1,2 @@
+import express from 'express'; import {protect} from '../middleware/authMiddleware.js'; import {getPortfolio,createPortfolio,updatePortfolio,deletePortfolio} from '../controllers/portfolioController.js';
+const router=express.Router(); router.get('/',getPortfolio); router.post('/',protect,createPortfolio); router.put('/:id',protect,updatePortfolio); router.delete('/:id',protect,deletePortfolio); export default router;

@@ -1,0 +1,3 @@
+import { validationResult } from 'express-validator'; import Admin from '../models/Admin.js'; import generateToken from '../utils/generateToken.js';
+export const login = async(req,res)=>{ const errors=validationResult(req); if(!errors.isEmpty()) return res.status(400).json({errors:errors.array()}); const {email,password}=req.body; const admin=await Admin.findOne({email}); if(admin && await admin.matchPassword(password)) return res.json({token:generateToken(admin._id), admin:{id:admin._id,name:admin.name,email:admin.email,role:admin.role}}); res.status(401).json({message:'Invalid email or password'}); };
+export const me = async(req,res)=> res.json({admin:req.admin});
