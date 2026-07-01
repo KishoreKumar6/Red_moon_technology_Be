@@ -4,13 +4,11 @@ const smtpHost = process.env.SMTP_HOST;
 const smtpPort = Number(process.env.SMTP_PORT || 587);
 const smtpUser = process.env.SMTP_USER;
 const smtpPass = process.env.SMTP_PASS;
-const mailFrom = process.env.MAIL_FROM || smtpUser;
-const mailTo = process.env.MAIL_TO || 'redmoontechnologyofficial@gmail.com';
 
 export async function sendEnquiryEmail(enquiry) {
   if (!smtpHost || !smtpUser || !smtpPass) {
     console.warn('SMTP not configured, skipping enquiry email');
-    return;
+    return false;
   }
 
   const transporter = nodemailer.createTransport({
@@ -19,6 +17,8 @@ export async function sendEnquiryEmail(enquiry) {
     secure: smtpPort === 465,
     auth: { user: smtpUser, pass: smtpPass },
   });
+
+  await transporter.verify();
 
   const html = `
     <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111">
@@ -34,9 +34,12 @@ export async function sendEnquiryEmail(enquiry) {
   `;
 
   await transporter.sendMail({
-    from: mailFrom,
-    to: mailTo,
+    from: smtpUser,
+    to: smtpUser,
+    replyTo: enquiry.email,
     subject: `New Enquiry: ${enquiry.fullName}`,
     html,
   });
+
+  return true;
 }

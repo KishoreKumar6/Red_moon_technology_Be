@@ -7,14 +7,22 @@ export const createEnquiry=async(req,res)=>{
   if(!errors.isEmpty()) return res.status(400).json({errors:errors.array()});
 
   const enquiry=await Enquiry.create(req.body);
+  let emailSent = false;
 
   try {
-    await sendEnquiryEmail(enquiry);
+    emailSent = await sendEnquiryEmail(enquiry);
   } catch (emailError) {
     console.error(`Enquiry email failed: ${emailError.message}`);
   }
 
-  res.status(201).json({message:'Enquiry submitted successfully', enquiry});
+  res.status(201).json({
+    message:'Enquiry submitted successfully',
+    enquiry,
+    emailSent,
+    emailNote: emailSent
+      ? 'Email sent successfully'
+      : 'Enquiry saved, but email was not sent. Check SMTP env values or Gmail app password.',
+  });
 };
 export const getEnquiries=async(req,res)=> res.json(await Enquiry.find().sort({createdAt:-1}));
 export const getEnquiryById=async(req,res)=>{ const item=await Enquiry.findById(req.params.id); if(!item) return res.status(404).json({message:'Enquiry not found'}); res.json(item); };
